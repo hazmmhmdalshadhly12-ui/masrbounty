@@ -76,6 +76,16 @@ describe('feeSplit — mirrors award_bounty', () => {
 });
 
 describe('aggregateMonthly — financial report buckets', () => {
+  beforeEach(() => {
+    // Freeze the clock so the fixture months stay inside the window no matter
+    // when the suite runs. aggregateMonthly() buckets relative to the real
+    // current month, so hardcoded 2026-11 fixtures failed as soon as the
+    // calendar moved to 2026-12 (a time-bomb test on main).
+    jest.useFakeTimers({ now: new Date('2026-11-25T12:00:00Z') });
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
   const deposits: LedgerRowLike[] = [
     { amount: 1000, created_at: '2026-11-02T10:00:00Z' },
     { amount: 500, created_at: '2026-11-20T10:00:00Z' },
